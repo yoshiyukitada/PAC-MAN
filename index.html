@@ -126,16 +126,9 @@ let soundOn=true,audioCtx=null;
 let lastTime=0,playerTimer=0,ghostTimer=0;
 let queuedDir=null;
 
-const DIR={
- up:{x:0,y:-1},
- down:{x:0,y:1},
- left:{x:-1,y:0},
- right:{x:1,y:0}
-};
-
-// さらにゆっくりした速度
-const PLAYER_INTERVAL=920;
-const GHOST_INTERVAL=2080;
+// 現在の速度の1.5倍
+const PLAYER_INTERVAL=613;
+const GHOST_INTERVAL=1387;
 
 function initAudio(){
  if(!audioCtx){
@@ -159,9 +152,7 @@ function beep(freq=440,duration=.07){
  osc.stop(audioCtx.currentTime+duration);
 }
 
-function eatSound(){
- beep(620,.045);
-}
+function eatSound(){beep(620,.045)}
 
 function reset(){
  walls=[];dots=[];
@@ -197,8 +188,14 @@ function setDirection(dir){
  queuedDir=dir;
 }
 
+const DIR={
+ up:{x:0,y:-1},
+ down:{x:0,y:1},
+ left:{x:-1,y:0},
+ right:{x:1,y:0}
+};
+
 function movePlayer(){
- // 方向転換を先行入力できるようにする
  if(queuedDir){
   const d=DIR[queuedDir];
   if(!isWall(player.x+d.x,player.y+d.y)){
@@ -274,13 +271,11 @@ function updateScore(){
 function draw(){
  ctx.clearRect(0,0,canvas.width,canvas.height);
 
- // 壁
  ctx.fillStyle="#1028c9";
  for(const w of walls){
   ctx.fillRect(w.x*TILE+2,w.y*TILE+2,TILE-4,TILE-4);
  }
 
- // ドット
  ctx.fillStyle="#ffe8a0";
  for(const d of dots){
   ctx.beginPath();
@@ -288,21 +283,20 @@ function draw(){
   ctx.fill();
  }
 
- // パックマン
- ctx.fillStyle="#ffe000";
  const px=player.x*TILE+15;
  const py=player.y*TILE+15;
  let angle=0;
  if(player.dir==="left")angle=Math.PI;
  if(player.dir==="up")angle=-Math.PI/2;
  if(player.dir==="down")angle=Math.PI/2;
+
+ ctx.fillStyle="#ffe000";
  ctx.beginPath();
  ctx.moveTo(px,py);
  ctx.arc(px,py,12,angle+.35,angle+Math.PI*2-.35);
  ctx.closePath();
  ctx.fill();
 
- // 敵
  for(const g of ghosts){
   const gx=g.x*TILE+15,gy=g.y*TILE+15;
   ctx.fillStyle=g.color;
@@ -360,16 +354,13 @@ function loop(time){
  requestAnimationFrame(loop);
 }
 
-// スマホ方向ボタン
 document.querySelectorAll("[data-dir]").forEach(btn=>{
- const dir=btn.dataset.dir;
  btn.addEventListener("pointerdown",e=>{
   e.preventDefault();
-  setDirection(dir);
+  setDirection(btn.dataset.dir);
  });
 });
 
-// PCキーボード
 document.addEventListener("keydown",e=>{
  const map={
   ArrowUp:"up",ArrowDown:"down",
@@ -382,8 +373,7 @@ document.addEventListener("keydown",e=>{
 });
 
 document.getElementById("start").onclick=()=>{
- initAudio();
- reset();
+ initAudio();reset();
 };
 
 document.getElementById("sound").onclick=()=>{
