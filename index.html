@@ -3,517 +3,358 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>PAC-MAN / 8BIT ARCADE</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>PAC-MAN SLOW</title>
 <style>
 *{box-sizing:border-box}
-html,body{
- margin:0;width:100%;height:100%;
- overflow:hidden;background:#050505;color:white;
- font-family:monospace;touch-action:none;
-}
 body{
- min-height:100dvh;
- display:flex;flex-direction:column;
- align-items:center;
- padding:env(safe-area-inset-top) 10px env(safe-area-inset-bottom);
+  margin:0;background:#050505;color:white;
+  font-family:Arial,sans-serif;text-align:center;
+  padding:14px 10px 24px;
+  touch-action:manipulation;
 }
-header{
- width:100%;max-width:430px;
- display:flex;justify-content:space-between;
- align-items:center;padding:10px 4px 5px;
- flex-shrink:0;
-}
-h1{margin:0;color:#ffe600;font-size:25px;letter-spacing:4px}
-#info{display:flex;gap:18px;text-align:center;font-size:11px}
-#info b{color:#ffe600;font-size:18px}
-#gameArea{
- flex:1;min-height:0;width:100%;
- display:flex;align-items:center;justify-content:center;
-}
+h1{font-size:25px;letter-spacing:5px;color:#ffe000;margin:8px}
+#info{font-size:16px;margin:10px}
 canvas{
- display:block;
- width:min(100%,calc((100dvh - 260px)*.875));
- max-height:100%;
- height:auto;
- aspect-ratio:7/8;
- image-rendering:pixelated;
+  display:block;margin:10px auto;
+  width:min(94vw,420px);
+  height:auto;
+  border:2px solid #183cff;
+  background:#000;
 }
-#actions{
- width:100%;max-width:430px;
- display:flex;justify-content:center;gap:12px;
- flex-shrink:0;padding:5px 0 8px;
+.controls{
+  width:210px;margin:18px auto;
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:8px;
 }
 button{
- border:1px solid #ffe600;
- background:#151515;color:#ffe600;
- border-radius:10px;font-family:monospace;
- font-weight:bold;touch-action:none;
- user-select:none;-webkit-user-select:none;
+  border:1px solid #777;border-radius:12px;
+  background:#222;color:white;
+  font-size:25px;font-weight:bold;
+  min-height:58px;
+  touch-action:none;
 }
-.action{font-size:14px;padding:12px 25px}
-#controls{
- width:190px;height:145px;
- display:grid;grid-template-columns:repeat(3,1fr);
- grid-template-rows:repeat(3,1fr);
- gap:5px;flex-shrink:0;margin-bottom:8px;
+button:active{background:#555}
+#start,#sound{
+  font-size:15px;min-height:45px;
+  padding:8px 20px;margin:5px;
 }
-#controls button{font-size:25px}
-#up{grid-column:2;grid-row:1}
-#left{grid-column:1;grid-row:2}
-#right{grid-column:3;grid-row:2}
-#down{grid-column:2;grid-row:3}
-button:active{background:#494000}
-@media(max-height:650px){
- h1{font-size:19px}
- #controls{height:105px;width:155px}
- .action{padding:8px 18px}
- header{padding-top:5px}
-}
+#sound{background:#183cff}
 </style>
 </head>
 <body>
 
-<header>
- <h1>PAC-MAN</h1>
- <div id="info">
-  <span>SCORE<br><b id="score">0</b></span>
-  <span>LEVEL<br><b id="level">1</b></span>
- </div>
-</header>
+<h1>PAC-MAN</h1>
+<div id="info">SCORE: <span id="score">0</span></div>
+<canvas id="game" width="420" height="480"></canvas>
 
-<div id="gameArea">
- <canvas id="game" width="420" height="480"></canvas>
+<div>
+<button id="start">START / RESTART</button>
+<button id="sound">SOUND ON</button>
 </div>
 
-<div id="actions">
- <button class="action" id="start">START</button>
- <button class="action" id="sound">SOUND ON</button>
-</div>
-
-<div id="controls">
- <button id="up" data-dir="up">▲</button>
- <button id="left" data-dir="left">◀</button>
- <button id="right" data-dir="right">▶</button>
- <button id="down" data-dir="down">▼</button>
+<div class="controls">
+  <div></div>
+  <button data-dir="up">▲</button>
+  <div></div>
+  <button data-dir="left">◀</button>
+  <button data-dir="down">▼</button>
+  <button data-dir="right">▶</button>
 </div>
 
 <script>
 const canvas=document.getElementById("game");
 const ctx=canvas.getContext("2d");
+const scoreText=document.getElementById("score");
 
 const TILE=30;
-const COLS=14;
-const ROWS=16;
+const COLS=14, ROWS=16;
 
-const map=[
+const maze=[
 "##############",
 "#............#",
 "#.##.##.##.#.#",
 "#............#",
-"#.##.#.##.#..#",
-"#....#.......#",
-"####.#.##.####",
+"#.##.#..#.##.#",
+"#....#..#....#",
+"####.#..#.####",
 "#............#",
-"#.##.##.##.#.#",
+"#.##.####.##.#",
 "#............#",
-"#.##.#.##.#..#",
-"#....#.......#",
-"####.####.####",
+"#.##.#..#.##.#",
+"#....#..#....#",
+"####.#..#.####",
 "#............#",
 "#............#",
 "##############"
 ];
 
-const dirs={
+let walls=[],dots=[];
+let player,ghosts;
+let score=0;
+let running=false;
+let gameOver=false;
+let soundOn=true;
+let audioCtx=null;
+let lastTime=0;
+let playerTimer=0;
+let ghostTimer=0;
+let queuedDir=null;
+
+const DIR={
  up:{x:0,y:-1},
  down:{x:0,y:1},
  left:{x:-1,y:0},
  right:{x:1,y:0}
 };
 
-let dots=[];
-let player;
-let ghosts=[];
-let score=0;
-let level=1;
-let running=false;
-let gameOver=false;
-let soundOn=true;
-let audio=null;
-let direction="right";
-let nextDirection="right";
-let lastMove=0;
-let moveDelay=125;
-let wakaIndex=0;
-let animationId;
+// 速度をゆっくりに設定
+const PLAYER_INTERVAL=230;
+const GHOST_INTERVAL=520;
 
 function initAudio(){
- if(!audio){
-  audio=new(window.AudioContext||window.webkitAudioContext)();
+ if(!audioCtx){
+  audioCtx=new (window.AudioContext||window.webkitAudioContext)();
  }
- if(audio.state==="suspended")audio.resume();
+ if(audioCtx.state==="suspended")audioCtx.resume();
 }
 
-function tone(freq,duration=.08,volume=.035){
+function beep(freq=440,duration=.07){
  if(!soundOn)return;
  initAudio();
-
- const osc=audio.createOscillator();
- const gain=audio.createGain();
-
+ const osc=audioCtx.createOscillator();
+ const gain=audioCtx.createGain();
  osc.type="square";
- osc.frequency.setValueAtTime(freq,audio.currentTime);
-
- gain.gain.setValueAtTime(volume,audio.currentTime);
- gain.gain.exponentialRampToValueAtTime(
-  .001,audio.currentTime+duration
- );
-
+ osc.frequency.value=freq;
+ gain.gain.setValueAtTime(.045,audioCtx.currentTime);
+ gain.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+duration);
  osc.connect(gain);
- gain.connect(audio.destination);
+ gain.connect(audioCtx.destination);
  osc.start();
- osc.stop(audio.currentTime+duration);
+ osc.stop(audioCtx.currentTime+duration);
 }
 
-// パックマン風の移動音
-function waka(){
- tone(wakaIndex++%2===0?650:420,.055,.025);
-}
-
-// ドット獲得音
 function eatSound(){
- tone(950,.045,.035);
-}
-
-// スタート音
-function startSound(){
- [523,659,784].forEach((f,i)=>{
-  setTimeout(()=>tone(f,.12,.035),i*140);
- });
-}
-
-// ゲームオーバー音
-function deathSound(){
- [500,400,300,200,120].forEach((f,i)=>{
-  setTimeout(()=>tone(f,.18,.035),i*180);
- });
-}
-
-function wall(x,y){
- return x<0||y<0||x>=COLS||y>=ROWS||
- map[y][x]==="#";
-}
-
-function createDots(){
- dots=[];
- for(let y=0;y<ROWS;y++){
-  for(let x=0;x<COLS;x++){
-   if(map[y][x]==="."){
-    dots.push({x,y});
-   }
-  }
- }
-}
-
-function resetDots(){
- dots=[];
- for(let y=0;y<ROWS;y++){
-  for(let x=0;x<COLS;x++){
-   if(map[y][x]==="."&&
-    !(x===player.x&&y===player.y)){
-    dots.push({x,y});
-   }
-  }
- }
+ beep(620,.045);
 }
 
 function reset(){
- createDots();
+ walls=[];
+ dots=[];
+ score=0;
+ scoreText.textContent=score;
+
+ for(let y=0;y<ROWS;y++){
+  for(let x=0;x<COLS;x++){
+   if(maze[y][x]==="#")walls.push({x,y});
+   else dots.push({x,y});
+  }
+ }
 
  player={
-  x:1,y:1,angle:0
+  x:1,y:1,
+  dir:"right",
+  nextDir:"right"
  };
 
  ghosts=[
-  {x:12,y:1,color:"#ff3030"},
-  {x:12,y:13,color:"#ff91d2"},
-  {x:7,y:7,color:"#00eaff"}
+  {x:12,y:1,dir:"left",color:"#ff3333"},
+  {x:12,y:14,dir:"up",color:"#ff8bd1"},
+  {x:1,y:14,dir:"right",color:"#00eaff"}
  ];
 
- direction="right";
- nextDirection="right";
- score=0;
- gameOver=false;
+ dots=dots.filter(d=>!(d.x===player.x&&d.y===player.y));
  running=true;
+ gameOver=false;
+ queuedDir=null;
+ playerTimer=0;
+ ghostTimer=0;
+}
 
- document.getElementById("score").textContent=score;
- document.getElementById("level").textContent=level;
+function isWall(x,y){
+ return walls.some(w=>w.x===x&&w.y===y);
+}
 
- startSound();
+function setDirection(dir){
+ if(!DIR[dir])return;
+ queuedDir=dir;
+ player.nextDir=dir;
 }
 
 function movePlayer(){
- const nd=dirs[nextDirection];
-
- if(!wall(player.x+nd.x,player.y+nd.y)){
-  direction=nextDirection;
+ if(queuedDir){
+  const d=DIR[queuedDir];
+  if(!isWall(player.x+d.x,player.y+d.y)){
+   player.dir=queuedDir;
+  }
  }
 
- const d=dirs[direction];
+ const d=DIR[player.dir];
+ const nx=player.x+d.x;
+ const ny=player.y+d.y;
 
- if(!wall(player.x+d.x,player.y+d.y)){
-  player.x+=d.x;
-  player.y+=d.y;
-  player.angle=Math.atan2(d.y,d.x);
-  waka();
+ if(!isWall(nx,ny)){
+  player.x=nx;
+  player.y=ny;
  }
 
- const index=dots.findIndex(p=>
-  p.x===player.x&&p.y===player.y
- );
-
+ const index=dots.findIndex(dot=>dot.x===player.x&&dot.y===player.y);
  if(index>=0){
   dots.splice(index,1);
   score+=10;
-  document.getElementById("score").textContent=score;
+  scoreText.textContent=score;
   eatSound();
  }
 
  if(dots.length===0){
-  level++;
-  moveDelay=Math.max(75,moveDelay-5);
-  resetDots();
-  document.getElementById("level").textContent=level;
+  beep(880,.3);
+  reset();
  }
 }
 
-function moveGhosts(){
- ghosts.forEach(g=>{
-  const options=Object.values(dirs).filter(d=>
-   !wall(g.x+d.x,g.y+d.y)
-  );
+function moveGhost(g){
+ const options=Object.keys(DIR).filter(dir=>{
+  const d=DIR[dir];
+  return !isWall(g.x+d.x,g.y+d.y);
+ });
 
-  if(!options.length)return;
+ if(options.length===0)return;
 
-  options.sort((a,b)=>{
-   const da=Math.abs(g.x+a.x-player.x)+
-    Math.abs(g.y+a.y-player.y);
-   const db=Math.abs(g.x+b.x-player.x)+
-    Math.abs(g.y+b.y-player.y);
-   return da-db;
-  });
+ // プレイヤーに向かう方向を少し優先
+ options.sort((a,b)=>{
+  const da=DIR[a],db=DIR[b];
+  const distA=Math.abs(g.x+da.x-player.x)+Math.abs(g.y+da.y-player.y);
+  const distB=Math.abs(g.x+db.x-player.x)+Math.abs(g.y+db.y-player.y);
+  return distA-distB;
+ });
 
-  const chosen=Math.random()<.72?
-   options[0]:
-   options[Math.floor(Math.random()*options.length)];
+ // ときどきランダムに動く
+ let choice=options[0];
+ if(Math.random()<.35){
+  choice=options[Math.floor(Math.random()*options.length)];
+ }
 
-  g.x+=chosen.x;
-  g.y+=chosen.y;
+ const d=DIR[choice];
+ g.x+=d.x;
+ g.y+=d.y;
+}
 
+function checkCollision(){
+ for(const g of ghosts){
   if(g.x===player.x&&g.y===player.y){
-   endGame();
-  }
- });
-}
-
-function endGame(){
- if(!running)return;
- running=false;
- gameOver=true;
- deathSound();
-}
-
-function drawMaze(){
- for(let y=0;y<ROWS;y++){
-  for(let x=0;x<COLS;x++){
-   if(map[y][x]==="#"){
-    ctx.fillStyle="#101a6e";
-    ctx.fillRect(
-     x*TILE+1,y*TILE+1,TILE-2,TILE-2
-    );
-
-    ctx.strokeStyle="#244cff";
-    ctx.lineWidth=2;
-    ctx.strokeRect(
-     x*TILE+3,y*TILE+3,TILE-6,TILE-6
-    );
-   }
+   running=false;
+   gameOver=true;
+   beep(110,.5);
   }
  }
-}
-
-function drawDots(){
- dots.forEach(p=>{
-  ctx.fillStyle="#fff4b0";
-  ctx.beginPath();
-  ctx.arc(
-   p.x*TILE+15,p.y*TILE+15,3,
-   0,Math.PI*2
-  );
-  ctx.fill();
- });
-}
-
-function drawPlayer(){
- ctx.save();
-
- ctx.translate(
-  player.x*TILE+15,
-  player.y*TILE+15
- );
-
- ctx.rotate(player.angle);
-
- const mouth=Math.abs(Math.sin(Date.now()/65))*.35;
-
- ctx.fillStyle="#ffe600";
- ctx.beginPath();
- ctx.moveTo(0,0);
- ctx.arc(0,0,13,mouth,Math.PI*2-mouth);
- ctx.closePath();
- ctx.fill();
-
- ctx.restore();
-}
-
-function drawGhosts(){
- ghosts.forEach(g=>{
-  const x=g.x*TILE+15;
-  const y=g.y*TILE+15;
-
-  ctx.fillStyle=g.color;
-  ctx.beginPath();
-  ctx.arc(x,y-2,12,Math.PI,0);
-  ctx.lineTo(x+12,y+11);
-  ctx.lineTo(x+6,y+7);
-  ctx.lineTo(x,y+11);
-  ctx.lineTo(x-6,y+7);
-  ctx.lineTo(x-12,y+11);
-  ctx.closePath();
-  ctx.fill();
-
-  ctx.fillStyle="white";
-  ctx.beginPath();
-  ctx.arc(x-5,y-3,4,0,Math.PI*2);
-  ctx.arc(x+5,y-3,4,0,Math.PI*2);
-  ctx.fill();
-
-  ctx.fillStyle="#111";
-  ctx.beginPath();
-  ctx.arc(x-5,y-3,2,0,Math.PI*2);
-  ctx.arc(x+5,y-3,2,0,Math.PI*2);
-  ctx.fill();
- });
-}
-
-function drawMessage(){
- if(running)return;
-
- ctx.fillStyle="rgba(0,0,0,.82)";
- ctx.fillRect(25,190,370,90);
-
- ctx.textAlign="center";
- ctx.fillStyle="#ffe600";
- ctx.font="bold 25px monospace";
-
- ctx.fillText(
-  gameOver?"GAME OVER":"PAC-MAN",
-  210,230
- );
-
- ctx.fillStyle="white";
- ctx.font="14px monospace";
-
- ctx.fillText(
-  gameOver?"PRESS START TO RETRY":"PRESS START",
-  210,255
- );
 }
 
 function draw(){
- ctx.fillStyle="#050505";
- ctx.fillRect(0,0,420,480);
+ ctx.clearRect(0,0,canvas.width,canvas.height);
 
- drawMaze();
- drawDots();
- drawPlayer();
- drawGhosts();
- drawMessage();
+ // 壁
+ ctx.fillStyle="#1028c9";
+ for(const w of walls){
+  ctx.fillRect(w.x*TILE+2,w.y*TILE+2,TILE-4,TILE-4);
+ }
+
+ // ドット
+ ctx.fillStyle="#ffe8a0";
+ for(const d of dots){
+  ctx.beginPath();
+  ctx.arc(d.x*TILE+15,d.y*TILE+15,3,0,Math.PI*2);
+  ctx.fill();
+ }
+
+ // パックマン
+ ctx.fillStyle="#ffe000";
+ ctx.beginPath();
+ ctx.arc(player.x*TILE+15,player.y*TILE+15,12,.25,Math.PI*1.75);
+ ctx.lineTo(player.x*TILE+15,player.y*TILE+15);
+ ctx.fill();
+
+ // 敵
+ for(const g of ghosts){
+  ctx.fillStyle=g.color;
+  ctx.beginPath();
+  ctx.arc(g.x*TILE+15,g.y*TILE+15,12,Math.PI,0);
+  ctx.lineTo(g.x*TILE+27,g.y*TILE+27);
+  ctx.lineTo(g.x*TILE+3,g.y*TILE+27);
+  ctx.closePath();
+  ctx.fill();
+ }
+ 
+ if(!running){
+  ctx.fillStyle="rgba(0,0,0,.65)";
+  ctx.fillRect(0,190,420,90);
+  ctx.fillStyle="#fff";
+  ctx.font="bold 25px Arial";
+  ctx.textAlign="center";
+  ctx.fillText(gameOver?"GAME OVER":"PAC-MAN",210,235);
+  ctx.font="16px Arial";
+  ctx.fillText("STARTを押してください",210,260);
+ }
 }
 
 function loop(time){
- if(running&&time-lastMove>moveDelay){
-  movePlayer();
+ const dt=Math.min(time-lastTime,100);
+ lastTime=time;
 
-  if(running)moveGhosts();
+ if(running){
+  playerTimer+=dt;
+  ghostTimer+=dt;
 
-  lastMove=time;
+  if(playerTimer>=PLAYER_INTERVAL){
+   playerTimer-=PLAYER_INTERVAL;
+   movePlayer();
+   checkCollision();
+  }
+
+  if(ghostTimer>=GHOST_INTERVAL){
+   ghostTimer-=GHOST_INTERVAL;
+   ghosts.forEach(moveGhost);
+   checkCollision();
+  }
  }
 
  draw();
- animationId=requestAnimationFrame(loop);
+ requestAnimationFrame(loop);
 }
 
-// START
-document.getElementById("start").addEventListener("click",()=>{
- initAudio();
-
- if(gameOver){
-  level=1;
-  moveDelay=125;
- }
-
- reset();
-});
-
-// SOUND
-document.getElementById("sound").addEventListener("click",()=>{
- soundOn=!soundOn;
-
- document.getElementById("sound").textContent=
-  soundOn?"SOUND ON":"SOUND OFF";
-
- if(soundOn){
-  initAudio();
-  tone(700,.1);
- }
-});
-
-// スマホ方向ボタン
-document.querySelectorAll("[data-dir]").forEach(button=>{
- button.addEventListener("pointerdown",e=>{
+document.querySelectorAll("[data-dir]").forEach(btn=>{
+ const dir=btn.dataset.dir;
+ btn.addEventListener("pointerdown",e=>{
   e.preventDefault();
-  nextDirection=button.dataset.dir;
+  setDirection(dir);
  });
 });
 
-// PCキーボード
-window.addEventListener("keydown",e=>{
+document.addEventListener("keydown",e=>{
  const keys={
-  ArrowUp:"up",
-  ArrowDown:"down",
-  ArrowLeft:"left",
-  ArrowRight:"right",
-  w:"up",s:"down",a:"left",d:"right"
+  ArrowUp:"up",ArrowDown:"down",
+  ArrowLeft:"left",ArrowRight:"right"
  };
-
  if(keys[e.key]){
   e.preventDefault();
-  nextDirection=keys[e.key];
+  setDirection(keys[e.key]);
  }
 });
 
-// 初期画面
-createDots();
-player={x:1,y:1,angle:0};
-ghosts=[
- {x:12,y:1,color:"#ff3030"},
- {x:12,y:13,color:"#ff91d2"},
- {x:7,y:7,color:"#00eaff"}
-];
+document.getElementById("start").addEventListener("click",()=>{
+ initAudio();
+ reset();
+});
 
-draw();
+document.getElementById("sound").addEventListener("click",()=>{
+ soundOn=!soundOn;
+ document.getElementById("sound").textContent=
+  soundOn?"SOUND ON":"SOUND OFF";
+ if(soundOn)beep(660,.1);
+});
+
+reset();
+running=false;
 requestAnimationFrame(loop);
 </script>
 </body>
