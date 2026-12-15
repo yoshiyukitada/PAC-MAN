@@ -4,100 +4,179 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#050505">
-<title>PAC-MAN SLOW</title>
+<title>PAC-MAN</title>
+
 <style>
 *{box-sizing:border-box}
+
 html,body{
- margin:0;width:100%;height:100%;
- background:#050505;color:white;
- font-family:Arial,sans-serif;
- overflow:hidden;touch-action:none;
+  margin:0;
+  width:100%;
+  min-height:100%;
+  background:#050505;
+  color:white;
+  font-family:Arial,sans-serif;
+  text-align:center;
+  touch-action:manipulation;
 }
+
 body{
- display:flex;flex-direction:column;
- align-items:center;justify-content:flex-start;
- padding:env(safe-area-inset-top) 8px env(safe-area-inset-bottom);
+  padding:14px 10px 24px;
 }
+
 h1{
- color:#ffe000;font-size:clamp(18px,5vw,25px);
- letter-spacing:5px;margin:5px 0 2px;
+  font-size:25px;
+  letter-spacing:5px;
+  color:#ffe000;
+  margin:8px;
 }
-#info{font-size:14px;margin:2px 0 5px}
+
+#info{
+  font-size:16px;
+  margin:10px;
+}
+
 canvas{
- display:block;
- width:min(96vw,calc((100dvh - 190px)*.875));
- max-height:calc(100dvh - 185px);
- height:auto;
- aspect-ratio:7/8;
- background:#000;
- border:2px solid #183cff;
- flex-shrink:1;
+  display:block;
+  margin:10px auto;
+  width:min(94vw,420px);
+  height:auto;
+  aspect-ratio:7 / 8;
+  border:2px solid #183cff;
+  background:#000;
+  touch-action:none;
 }
-.actions{
- display:flex;gap:7px;justify-content:center;
- margin:5px 0;
-}
-button{
- background:#222;color:white;
- border:1px solid #777;border-radius:10px;
- font-size:22px;font-weight:bold;
- min-height:48px;min-width:52px;
- touch-action:none;user-select:none;
- -webkit-user-select:none;
-}
-button:active{background:#555}
-.actions button{
- font-size:13px;padding:7px 12px;min-height:38px;
-}
-#fullscreen{background:#183cff}
+
 .controls{
- width:min(220px,80vw);
- display:grid;grid-template-columns:repeat(3,1fr);
- gap:7px;margin:5px auto;
+  width:210px;
+  margin:18px auto;
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:8px;
 }
-.controls button{height:45px}
-@media (orientation:landscape){
- body{padding:2px}
- h1{font-size:16px;margin:1px}
- #info{font-size:12px;margin:1px}
- canvas{
-  width:auto;height:calc(100dvh - 110px);
-  max-height:calc(100dvh - 110px);
- }
- .actions{margin:2px}
- .controls{width:190px;margin:2px auto;gap:4px}
- .controls button{height:32px;min-height:32px}
+
+button{
+  border:1px solid #777;
+  border-radius:12px;
+  background:#222;
+  color:white;
+  font-size:25px;
+  font-weight:bold;
+  min-height:58px;
+  touch-action:none;
+}
+
+button:active{
+  background:#555;
+}
+
+#start,#sound,#fullscreen{
+  font-size:14px;
+  min-height:44px;
+  padding:8px 13px;
+  margin:4px;
+}
+
+#sound{background:#183cff}
+#fullscreen{background:#333}
+
+body:fullscreen,
+body:-webkit-full-screen{
+  width:100%;
+  height:100%;
+  min-height:100%;
+  overflow:hidden;
+  padding:env(safe-area-inset-top) 4px env(safe-area-inset-bottom);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:space-evenly;
+}
+
+body:fullscreen h1,
+body:-webkit-full-screen h1{
+  font-size:21px;
+  margin:2px;
+}
+
+body:fullscreen #info,
+body:-webkit-full-screen #info{
+  margin:2px;
+  font-size:14px;
+}
+
+body:fullscreen canvas,
+body:-webkit-full-screen canvas{
+  width:min(94vw,420px,calc((100dvh - 225px)*0.875));
+  height:auto;
+  margin:2px auto;
+  flex-shrink:1;
+}
+
+body:fullscreen .controls,
+body:-webkit-full-screen .controls{
+  margin:3px auto;
+  width:190px;
+  gap:5px;
+}
+
+body:fullscreen .controls button,
+body:-webkit-full-screen .controls button{
+  min-height:48px;
+}
+
+body:fullscreen #start,
+body:fullscreen #sound,
+body:fullscreen #fullscreen,
+body:-webkit-full-screen #start,
+body:-webkit-full-screen #sound,
+body:-webkit-full-screen #fullscreen{
+  min-height:38px;
+  margin:2px;
+  padding:5px 10px;
+}
+
+@media (max-height:650px){
+  body:fullscreen .controls button,
+  body:-webkit-full-screen .controls button{
+    min-height:40px;
+  }
 }
 </style>
 </head>
+
 <body>
 
 <h1>PAC-MAN</h1>
-<div id="info">SCORE: <span id="score">0</span></div>
+
+<div id="info">
+SCORE: <span id="score">0</span>
+</div>
 
 <canvas id="game" width="420" height="480"></canvas>
 
-<div class="actions">
- <button id="start">START</button>
- <button id="sound">SOUND ON</button>
- <button id="fullscreen">FULL SCREEN</button>
+<div>
+<button id="start">START / RESTART</button>
+<button id="sound">SOUND ON</button>
+<button id="fullscreen">FULL SCREEN</button>
 </div>
 
 <div class="controls">
- <div></div>
- <button data-dir="up">▲</button>
- <div></div>
- <button data-dir="left">◀</button>
- <button data-dir="down">▼</button>
- <button data-dir="right">▶</button>
+  <div></div>
+  <button data-dir="up">▲</button>
+  <div></div>
+  <button data-dir="left">◀</button>
+  <button data-dir="down">▼</button>
+  <button data-dir="right">▶</button>
 </div>
 
 <script>
 const canvas=document.getElementById("game");
 const ctx=canvas.getContext("2d");
+const scoreText=document.getElementById("score");
 
-const TILE=30,COLS=14,ROWS=16;
+const TILE=30;
+const COLS=14, ROWS=16;
 
 const maze=[
 "##############",
@@ -121,18 +200,29 @@ const maze=[
 let walls=[],dots=[];
 let player,ghosts;
 let score=0;
-let running=false,gameOver=false;
-let soundOn=true,audioCtx=null;
-let lastTime=0,playerTimer=0,ghostTimer=0;
+let running=false;
+let gameOver=false;
+let soundOn=true;
+let audioCtx=null;
+let lastTime=0;
+let playerTimer=0;
+let ghostTimer=0;
 let queuedDir=null;
 
-// 現在の速度の1.5倍
-const PLAYER_INTERVAL=613;
-const GHOST_INTERVAL=1387;
+const DIR={
+ up:{x:0,y:-1},
+ down:{x:0,y:1},
+ left:{x:-1,y:0},
+ right:{x:1,y:0}
+};
+
+// 移動速度
+const PLAYER_INTERVAL=153;
+const GHOST_INTERVAL=347;
 
 function initAudio(){
  if(!audioCtx){
-  audioCtx=new(window.AudioContext||window.webkitAudioContext)();
+  audioCtx=new (window.AudioContext||window.webkitAudioContext)();
  }
  if(audioCtx.state==="suspended")audioCtx.resume();
 }
@@ -142,41 +232,61 @@ function beep(freq=440,duration=.07){
  initAudio();
  const osc=audioCtx.createOscillator();
  const gain=audioCtx.createGain();
+
  osc.type="square";
  osc.frequency.value=freq;
+
  gain.gain.setValueAtTime(.045,audioCtx.currentTime);
- gain.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+duration);
+ gain.gain.exponentialRampToValueAtTime(
+  .001,audioCtx.currentTime+duration
+ );
+
  osc.connect(gain);
  gain.connect(audioCtx.destination);
+
  osc.start();
  osc.stop(audioCtx.currentTime+duration);
 }
 
-function eatSound(){beep(620,.045)}
+function eatSound(){
+ beep(620,.045);
+}
 
 function reset(){
- walls=[];dots=[];
+ walls=[];
+ dots=[];
  score=0;
- updateScore();
+ scoreText.textContent=score;
 
  for(let y=0;y<ROWS;y++){
   for(let x=0;x<COLS;x++){
-   if(maze[y][x]==="#")walls.push({x,y});
-   else dots.push({x,y});
+   if(maze[y][x]==="#"){
+    walls.push({x,y});
+   }else{
+    dots.push({x,y});
+   }
   }
  }
 
- player={x:1,y:1,dir:"right"};
+ player={
+  x:1,y:1,
+  dir:"right",
+  nextDir:"right"
+ };
+
  ghosts=[
-  {x:12,y:1,color:"#ff3333"},
-  {x:12,y:14,color:"#ff8bd1"},
-  {x:1,y:14,color:"#00eaff"}
+  {x:12,y:1,dir:"left",color:"#ff3333"},
+  {x:12,y:14,dir:"up",color:"#ff8bd1"},
+  {x:1,y:14,dir:"right",color:"#00eaff"}
  ];
 
  dots=dots.filter(d=>!(d.x===player.x&&d.y===player.y));
- running=true;gameOver=false;
+
+ running=true;
+ gameOver=false;
  queuedDir=null;
- playerTimer=0;ghostTimer=0;
+ playerTimer=0;
+ ghostTimer=0;
 }
 
 function isWall(x,y){
@@ -186,21 +296,15 @@ function isWall(x,y){
 function setDirection(dir){
  if(!DIR[dir])return;
  queuedDir=dir;
+ player.nextDir=dir;
 }
-
-const DIR={
- up:{x:0,y:-1},
- down:{x:0,y:1},
- left:{x:-1,y:0},
- right:{x:1,y:0}
-};
 
 function movePlayer(){
  if(queuedDir){
   const d=DIR[queuedDir];
+
   if(!isWall(player.x+d.x,player.y+d.y)){
    player.dir=queuedDir;
-   queuedDir=null;
   }
  }
 
@@ -213,20 +317,20 @@ function movePlayer(){
   player.y=ny;
  }
 
- const index=dots.findIndex(dot=>
-  dot.x===player.x&&dot.y===player.y
+ const index=dots.findIndex(
+  dot=>dot.x===player.x&&dot.y===player.y
  );
+
  if(index>=0){
   dots.splice(index,1);
   score+=10;
-  updateScore();
+  scoreText.textContent=score;
   eatSound();
  }
 
  if(dots.length===0){
-  running=false;
-  gameOver=true;
   beep(880,.3);
+  reset();
  }
 }
 
@@ -235,21 +339,31 @@ function moveGhost(g){
   const d=DIR[dir];
   return !isWall(g.x+d.x,g.y+d.y);
  });
- if(!options.length)return;
+
+ if(options.length===0)return;
 
  options.sort((a,b)=>{
   const da=DIR[a],db=DIR[b];
-  const distA=Math.abs(g.x+da.x-player.x)+Math.abs(g.y+da.y-player.y);
-  const distB=Math.abs(g.x+db.x-player.x)+Math.abs(g.y+db.y-player.y);
+
+  const distA=
+   Math.abs(g.x+da.x-player.x)+
+   Math.abs(g.y+da.y-player.y);
+
+  const distB=
+   Math.abs(g.x+db.x-player.x)+
+   Math.abs(g.y+db.y-player.y);
+
   return distA-distB;
  });
 
  let choice=options[0];
+
  if(Math.random()<.35){
   choice=options[Math.floor(Math.random()*options.length)];
  }
 
  const d=DIR[choice];
+
  g.x+=d.x;
  g.y+=d.y;
 }
@@ -264,69 +378,89 @@ function checkCollision(){
  }
 }
 
-function updateScore(){
- document.getElementById("score").textContent=score;
-}
-
 function draw(){
  ctx.clearRect(0,0,canvas.width,canvas.height);
 
+ // 壁
  ctx.fillStyle="#1028c9";
+
  for(const w of walls){
-  ctx.fillRect(w.x*TILE+2,w.y*TILE+2,TILE-4,TILE-4);
+  ctx.fillRect(
+   w.x*TILE+2,
+   w.y*TILE+2,
+   TILE-4,
+   TILE-4
+  );
  }
 
+ // ドット
  ctx.fillStyle="#ffe8a0";
+
  for(const d of dots){
   ctx.beginPath();
-  ctx.arc(d.x*TILE+15,d.y*TILE+15,3,0,Math.PI*2);
+  ctx.arc(
+   d.x*TILE+15,
+   d.y*TILE+15,
+   3,
+   0,
+   Math.PI*2
+  );
   ctx.fill();
  }
 
- const px=player.x*TILE+15;
- const py=player.y*TILE+15;
- let angle=0;
- if(player.dir==="left")angle=Math.PI;
- if(player.dir==="up")angle=-Math.PI/2;
- if(player.dir==="down")angle=Math.PI/2;
-
+ // パックマン
  ctx.fillStyle="#ffe000";
  ctx.beginPath();
- ctx.moveTo(px,py);
- ctx.arc(px,py,12,angle+.35,angle+Math.PI*2-.35);
- ctx.closePath();
+
+ ctx.arc(
+  player.x*TILE+15,
+  player.y*TILE+15,
+  12,
+  .25,
+  Math.PI*1.75
+ );
+
+ ctx.lineTo(
+  player.x*TILE+15,
+  player.y*TILE+15
+ );
+
  ctx.fill();
 
+ // 敵
  for(const g of ghosts){
-  const gx=g.x*TILE+15,gy=g.y*TILE+15;
   ctx.fillStyle=g.color;
   ctx.beginPath();
-  ctx.arc(gx,gy,12,Math.PI,0);
-  ctx.lineTo(gx+12,gy+12);
-  ctx.lineTo(gx+5,gy+8);
-  ctx.lineTo(gx,gy+12);
-  ctx.lineTo(gx-5,gy+8);
-  ctx.lineTo(gx-12,gy+12);
-  ctx.closePath();
-  ctx.fill();
 
-  ctx.fillStyle="white";
-  ctx.beginPath();
-  ctx.arc(gx-4,gy-2,3,0,Math.PI*2);
-  ctx.arc(gx+4,gy-2,3,0,Math.PI*2);
+  ctx.arc(
+   g.x*TILE+15,
+   g.y*TILE+15,
+   12,
+   Math.PI,
+   0
+  );
+
+  ctx.lineTo(g.x*TILE+27,g.y*TILE+27);
+  ctx.lineTo(g.x*TILE+3,g.y*TILE+27);
+  ctx.closePath();
   ctx.fill();
  }
 
  if(!running){
-  ctx.fillStyle="rgba(0,0,0,.72)";
-  ctx.fillRect(25,190,370,100);
+  ctx.fillStyle="rgba(0,0,0,.65)";
+  ctx.fillRect(0,190,420,90);
+
   ctx.fillStyle="#fff";
   ctx.font="bold 25px Arial";
   ctx.textAlign="center";
-  ctx.fillText(gameOver?"GAME OVER":"PAC-MAN",210,235);
-  ctx.font="15px Arial";
-  ctx.fillText("STARTを押してください",210,263);
-  ctx.textAlign="left";
+
+  ctx.fillText(
+   gameOver?"GAME OVER":"PAC-MAN",
+   210,235
+  );
+
+  ctx.font="16px Arial";
+  ctx.fillText("STARTを押してください",210,260);
  }
 }
 
@@ -350,54 +484,87 @@ function loop(time){
    checkCollision();
   }
  }
+
  draw();
  requestAnimationFrame(loop);
 }
 
+// タッチ操作
 document.querySelectorAll("[data-dir]").forEach(btn=>{
+ const dir=btn.dataset.dir;
+
  btn.addEventListener("pointerdown",e=>{
   e.preventDefault();
-  setDirection(btn.dataset.dir);
+  setDirection(dir);
  });
 });
 
+// キーボード操作
 document.addEventListener("keydown",e=>{
- const map={
-  ArrowUp:"up",ArrowDown:"down",
-  ArrowLeft:"left",ArrowRight:"right"
+ const keys={
+  ArrowUp:"up",
+  ArrowDown:"down",
+  ArrowLeft:"left",
+  ArrowRight:"right"
  };
- if(map[e.key]){
+
+ if(keys[e.key]){
   e.preventDefault();
-  setDirection(map[e.key]);
+  setDirection(keys[e.key]);
  }
 });
 
-document.getElementById("start").onclick=()=>{
- initAudio();reset();
-};
+// START
+document.getElementById("start").addEventListener("click",()=>{
+ initAudio();
+ reset();
+});
 
-document.getElementById("sound").onclick=()=>{
+// SOUND
+document.getElementById("sound").addEventListener("click",()=>{
  soundOn=!soundOn;
- document.getElementById("sound").textContent=
- soundOn?"SOUND ON":"SOUND OFF";
- if(soundOn)beep(660,.1);
-};
 
-document.getElementById("fullscreen").onclick=async()=>{
+ document.getElementById("sound").textContent=
+  soundOn?"SOUND ON":"SOUND OFF";
+
+ if(soundOn)beep(660,.1);
+});
+
+// 全画面表示
+const fullscreenButton=document.getElementById("fullscreen");
+
+async function toggleFullscreen(){
  try{
   if(!document.fullscreenElement){
    await document.documentElement.requestFullscreen();
+
+   // 対応ブラウザでは縦画面に固定
+   if(screen.orientation && screen.orientation.lock){
+    try{
+     await screen.orientation.lock("portrait");
+    }catch(e){}
+   }
   }else{
    await document.exitFullscreen();
   }
  }catch(e){
   alert("このブラウザでは全画面表示に対応していません。");
  }
-};
+}
 
+fullscreenButton.addEventListener("click",toggleFullscreen);
+
+document.addEventListener("fullscreenchange",()=>{
+ fullscreenButton.textContent=
+  document.fullscreenElement?"EXIT FULL":"FULL SCREEN";
+});
+
+// 初期化
 reset();
 running=false;
+
 requestAnimationFrame(loop);
 </script>
+
 </body>
 </html>
