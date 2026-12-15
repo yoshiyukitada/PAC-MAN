@@ -3,73 +3,101 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#050505">
 <title>PAC-MAN SLOW</title>
 <style>
 *{box-sizing:border-box}
+html,body{
+ margin:0;width:100%;height:100%;
+ background:#050505;color:white;
+ font-family:Arial,sans-serif;
+ overflow:hidden;touch-action:none;
+}
 body{
-  margin:0;background:#050505;color:white;
-  font-family:Arial,sans-serif;text-align:center;
-  padding:14px 10px 24px;
-  touch-action:manipulation;
+ display:flex;flex-direction:column;
+ align-items:center;justify-content:flex-start;
+ padding:env(safe-area-inset-top) 8px env(safe-area-inset-bottom);
 }
-h1{font-size:25px;letter-spacing:5px;color:#ffe000;margin:8px}
-#info{font-size:16px;margin:10px}
+h1{
+ color:#ffe000;font-size:clamp(18px,5vw,25px);
+ letter-spacing:5px;margin:5px 0 2px;
+}
+#info{font-size:14px;margin:2px 0 5px}
 canvas{
-  display:block;margin:10px auto;
-  width:min(94vw,420px);
-  height:auto;
-  border:2px solid #183cff;
-  background:#000;
+ display:block;
+ width:min(96vw,calc((100dvh - 190px)*.875));
+ max-height:calc(100dvh - 185px);
+ height:auto;
+ aspect-ratio:7/8;
+ background:#000;
+ border:2px solid #183cff;
+ flex-shrink:1;
 }
-.controls{
-  width:210px;margin:18px auto;
-  display:grid;
-  grid-template-columns:repeat(3,1fr);
-  gap:8px;
+.actions{
+ display:flex;gap:7px;justify-content:center;
+ margin:5px 0;
 }
 button{
-  border:1px solid #777;border-radius:12px;
-  background:#222;color:white;
-  font-size:25px;font-weight:bold;
-  min-height:58px;
-  touch-action:none;
+ background:#222;color:white;
+ border:1px solid #777;border-radius:10px;
+ font-size:22px;font-weight:bold;
+ min-height:48px;min-width:52px;
+ touch-action:none;user-select:none;
+ -webkit-user-select:none;
 }
 button:active{background:#555}
-#start,#sound{
-  font-size:15px;min-height:45px;
-  padding:8px 20px;margin:5px;
+.actions button{
+ font-size:13px;padding:7px 12px;min-height:38px;
 }
-#sound{background:#183cff}
+#fullscreen{background:#183cff}
+.controls{
+ width:min(220px,80vw);
+ display:grid;grid-template-columns:repeat(3,1fr);
+ gap:7px;margin:5px auto;
+}
+.controls button{height:45px}
+@media (orientation:landscape){
+ body{padding:2px}
+ h1{font-size:16px;margin:1px}
+ #info{font-size:12px;margin:1px}
+ canvas{
+  width:auto;height:calc(100dvh - 110px);
+  max-height:calc(100dvh - 110px);
+ }
+ .actions{margin:2px}
+ .controls{width:190px;margin:2px auto;gap:4px}
+ .controls button{height:32px;min-height:32px}
+}
 </style>
 </head>
 <body>
 
 <h1>PAC-MAN</h1>
 <div id="info">SCORE: <span id="score">0</span></div>
+
 <canvas id="game" width="420" height="480"></canvas>
 
-<div>
-<button id="start">START / RESTART</button>
-<button id="sound">SOUND ON</button>
+<div class="actions">
+ <button id="start">START</button>
+ <button id="sound">SOUND ON</button>
+ <button id="fullscreen">FULL SCREEN</button>
 </div>
 
 <div class="controls">
-  <div></div>
-  <button data-dir="up">▲</button>
-  <div></div>
-  <button data-dir="left">◀</button>
-  <button data-dir="down">▼</button>
-  <button data-dir="right">▶</button>
+ <div></div>
+ <button data-dir="up">▲</button>
+ <div></div>
+ <button data-dir="left">◀</button>
+ <button data-dir="down">▼</button>
+ <button data-dir="right">▶</button>
 </div>
 
 <script>
 const canvas=document.getElementById("game");
 const ctx=canvas.getContext("2d");
-const scoreText=document.getElementById("score");
 
-const TILE=30;
-const COLS=14, ROWS=16;
+const TILE=30,COLS=14,ROWS=16;
 
 const maze=[
 "##############",
@@ -93,13 +121,9 @@ const maze=[
 let walls=[],dots=[];
 let player,ghosts;
 let score=0;
-let running=false;
-let gameOver=false;
-let soundOn=true;
-let audioCtx=null;
-let lastTime=0;
-let playerTimer=0;
-let ghostTimer=0;
+let running=false,gameOver=false;
+let soundOn=true,audioCtx=null;
+let lastTime=0,playerTimer=0,ghostTimer=0;
 let queuedDir=null;
 
 const DIR={
@@ -109,125 +133,13 @@ const DIR={
  right:{x:1,y:0}
 };
 
-// 速度をゆっくりに設定
-
-<!DOCTYPE html>
-<html lang="ja">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>PAC-MAN SLOW</title>
-<style>
-*{box-sizing:border-box}
-body{
-  margin:0;background:#050505;color:white;
-  font-family:Arial,sans-serif;text-align:center;
-  padding:14px 10px 24px;
-  touch-action:manipulation;
-}
-h1{font-size:25px;letter-spacing:5px;color:#ffe000;margin:8px}
-#info{font-size:16px;margin:10px}
-canvas{
-  display:block;margin:10px auto;
-  width:min(94vw,420px);
-  height:auto;
-  border:2px solid #183cff;
-  background:#000;
-}
-.controls{
-  width:210px;margin:18px auto;
-  display:grid;
-  grid-template-columns:repeat(3,1fr);
-  gap:8px;
-}
-button{
-  border:1px solid #777;border-radius:12px;
-  background:#222;color:white;
-  font-size:25px;font-weight:bold;
-  min-height:58px;
-  touch-action:none;
-}
-button:active{background:#555}
-#start,#sound{
-  font-size:15px;min-height:45px;
-  padding:8px 20px;margin:5px;
-}
-#sound{background:#183cff}
-</style>
-</head>
-<body>
-
-<h1>PAC-MAN</h1>
-<div id="info">SCORE: <span id="score">0</span></div>
-<canvas id="game" width="420" height="480"></canvas>
-
-<div>
-<button id="start">START / RESTART</button>
-<button id="sound">SOUND ON</button>
-</div>
-
-<div class="controls">
-  <div></div>
-  <button data-dir="up">▲</button>
-  <div></div>
-  <button data-dir="left">◀</button>
-  <button data-dir="down">▼</button>
-  <button data-dir="right">▶</button>
-</div>
-
-<script>
-const canvas=document.getElementById("game");
-const ctx=canvas.getContext("2d");
-const scoreText=document.getElementById("score");
-
-const TILE=30;
-const COLS=14, ROWS=16;
-
-const maze=[
-"##############",
-"#............#",
-"#.##.##.##.#.#",
-"#............#",
-"#.##.#..#.##.#",
-"#....#..#....#",
-"####.#..#.####",
-"#............#",
-"#.##.####.##.#",
-"#............#",
-"#.##.#..#.##.#",
-"#....#..#....#",
-"####.#..#.####",
-"#............#",
-"#............#",
-"##############"
-];
-
-let walls=[],dots=[];
-let player,ghosts;
-let score=0;
-let running=false;
-let gameOver=false;
-let soundOn=true;
-let audioCtx=null;
-let lastTime=0;
-let playerTimer=0;
-let ghostTimer=0;
-let queuedDir=null;
-
-const DIR={
- up:{x:0,y:-1},
- down:{x:0,y:1},
- left:{x:-1,y:0},
- right:{x:1,y:0}
-};
-
-// 速度をゆっくりに設定
-const PLAYER_INTERVAL=230;
-const GHOST_INTERVAL=520;
+// さらにゆっくりした速度
+const PLAYER_INTERVAL=920;
+const GHOST_INTERVAL=2080;
 
 function initAudio(){
  if(!audioCtx){
-  audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+  audioCtx=new(window.AudioContext||window.webkitAudioContext)();
  }
  if(audioCtx.state==="suspended")audioCtx.resume();
 }
@@ -252,10 +164,9 @@ function eatSound(){
 }
 
 function reset(){
- walls=[];
- dots=[];
+ walls=[];dots=[];
  score=0;
- scoreText.textContent=score;
+ updateScore();
 
  for(let y=0;y<ROWS;y++){
   for(let x=0;x<COLS;x++){
@@ -264,24 +175,17 @@ function reset(){
   }
  }
 
- player={
-  x:1,y:1,
-  dir:"right",
-  nextDir:"right"
- };
-
+ player={x:1,y:1,dir:"right"};
  ghosts=[
-  {x:12,y:1,dir:"left",color:"#ff3333"},
-  {x:12,y:14,dir:"up",color:"#ff8bd1"},
-  {x:1,y:14,dir:"right",color:"#00eaff"}
+  {x:12,y:1,color:"#ff3333"},
+  {x:12,y:14,color:"#ff8bd1"},
+  {x:1,y:14,color:"#00eaff"}
  ];
 
  dots=dots.filter(d=>!(d.x===player.x&&d.y===player.y));
- running=true;
- gameOver=false;
+ running=true;gameOver=false;
  queuedDir=null;
- playerTimer=0;
- ghostTimer=0;
+ playerTimer=0;ghostTimer=0;
 }
 
 function isWall(x,y){
@@ -291,14 +195,15 @@ function isWall(x,y){
 function setDirection(dir){
  if(!DIR[dir])return;
  queuedDir=dir;
- player.nextDir=dir;
 }
 
 function movePlayer(){
+ // 方向転換を先行入力できるようにする
  if(queuedDir){
   const d=DIR[queuedDir];
   if(!isWall(player.x+d.x,player.y+d.y)){
    player.dir=queuedDir;
+   queuedDir=null;
   }
  }
 
@@ -311,17 +216,20 @@ function movePlayer(){
   player.y=ny;
  }
 
- const index=dots.findIndex(dot=>dot.x===player.x&&dot.y===player.y);
+ const index=dots.findIndex(dot=>
+  dot.x===player.x&&dot.y===player.y
+ );
  if(index>=0){
   dots.splice(index,1);
   score+=10;
-  scoreText.textContent=score;
+  updateScore();
   eatSound();
  }
 
  if(dots.length===0){
+  running=false;
+  gameOver=true;
   beep(880,.3);
-  reset();
  }
 }
 
@@ -330,10 +238,8 @@ function moveGhost(g){
   const d=DIR[dir];
   return !isWall(g.x+d.x,g.y+d.y);
  });
+ if(!options.length)return;
 
- if(options.length===0)return;
-
- // プレイヤーに向かう方向を少し優先
  options.sort((a,b)=>{
   const da=DIR[a],db=DIR[b];
   const distA=Math.abs(g.x+da.x-player.x)+Math.abs(g.y+da.y-player.y);
@@ -341,7 +247,6 @@ function moveGhost(g){
   return distA-distB;
  });
 
- // ときどきランダムに動く
  let choice=options[0];
  if(Math.random()<.35){
   choice=options[Math.floor(Math.random()*options.length)];
@@ -360,6 +265,10 @@ function checkCollision(){
    beep(110,.5);
   }
  }
+}
+
+function updateScore(){
+ document.getElementById("score").textContent=score;
 }
 
 function draw(){
@@ -381,31 +290,49 @@ function draw(){
 
  // パックマン
  ctx.fillStyle="#ffe000";
+ const px=player.x*TILE+15;
+ const py=player.y*TILE+15;
+ let angle=0;
+ if(player.dir==="left")angle=Math.PI;
+ if(player.dir==="up")angle=-Math.PI/2;
+ if(player.dir==="down")angle=Math.PI/2;
  ctx.beginPath();
- ctx.arc(player.x*TILE+15,player.y*TILE+15,12,.25,Math.PI*1.75);
- ctx.lineTo(player.x*TILE+15,player.y*TILE+15);
+ ctx.moveTo(px,py);
+ ctx.arc(px,py,12,angle+.35,angle+Math.PI*2-.35);
+ ctx.closePath();
  ctx.fill();
 
  // 敵
  for(const g of ghosts){
+  const gx=g.x*TILE+15,gy=g.y*TILE+15;
   ctx.fillStyle=g.color;
   ctx.beginPath();
-  ctx.arc(g.x*TILE+15,g.y*TILE+15,12,Math.PI,0);
-  ctx.lineTo(g.x*TILE+27,g.y*TILE+27);
-  ctx.lineTo(g.x*TILE+3,g.y*TILE+27);
+  ctx.arc(gx,gy,12,Math.PI,0);
+  ctx.lineTo(gx+12,gy+12);
+  ctx.lineTo(gx+5,gy+8);
+  ctx.lineTo(gx,gy+12);
+  ctx.lineTo(gx-5,gy+8);
+  ctx.lineTo(gx-12,gy+12);
   ctx.closePath();
   ctx.fill();
+
+  ctx.fillStyle="white";
+  ctx.beginPath();
+  ctx.arc(gx-4,gy-2,3,0,Math.PI*2);
+  ctx.arc(gx+4,gy-2,3,0,Math.PI*2);
+  ctx.fill();
  }
- 
+
  if(!running){
-  ctx.fillStyle="rgba(0,0,0,.65)";
-  ctx.fillRect(0,190,420,90);
+  ctx.fillStyle="rgba(0,0,0,.72)";
+  ctx.fillRect(25,190,370,100);
   ctx.fillStyle="#fff";
   ctx.font="bold 25px Arial";
   ctx.textAlign="center";
   ctx.fillText(gameOver?"GAME OVER":"PAC-MAN",210,235);
-  ctx.font="16px Arial";
-  ctx.fillText("STARTを押してください",210,260);
+  ctx.font="15px Arial";
+  ctx.fillText("STARTを押してください",210,263);
+  ctx.textAlign="left";
  }
 }
 
@@ -429,11 +356,11 @@ function loop(time){
    checkCollision();
   }
  }
-
  draw();
  requestAnimationFrame(loop);
 }
 
+// スマホ方向ボタン
 document.querySelectorAll("[data-dir]").forEach(btn=>{
  const dir=btn.dataset.dir;
  btn.addEventListener("pointerdown",e=>{
@@ -442,640 +369,41 @@ document.querySelectorAll("[data-dir]").forEach(btn=>{
  });
 });
 
+// PCキーボード
 document.addEventListener("keydown",e=>{
- const keys={
+ const map={
   ArrowUp:"up",ArrowDown:"down",
   ArrowLeft:"left",ArrowRight:"right"
  };
- if(keys[e.key]){
+ if(map[e.key]){
   e.preventDefault();
-  setDirection(keys[e.key]);
+  setDirection(map[e.key]);
  }
 });
 
-document.getElementById("start").addEventListener("click",()=>{
+document.getElementById("start").onclick=()=>{
  initAudio();
  reset();
-});
-
-document.getElementById("sound").addEventListener("click",()=>{
- soundOn=!soundOn;
- document.getElementById("sound").textContent=
-  soundOn?"SOUND ON":"SOUND OFF";
- if(soundOn)beep(660,.1);
-});
-
-reset();
-running=false;
-requestAnimationFrame(loop);
-</script>
-</body>
-</html>
-
-<!DOCTYPE html>
-<html lang="ja">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>PAC-MAN SLOW</title>
-<style>
-*{box-sizing:border-box}
-body{
-  margin:0;background:#050505;color:white;
-  font-family:Arial,sans-serif;text-align:center;
-  padding:14px 10px 24px;
-  touch-action:manipulation;
-}
-h1{font-size:25px;letter-spacing:5px;color:#ffe000;margin:8px}
-#info{font-size:16px;margin:10px}
-canvas{
-  display:block;margin:10px auto;
-  width:min(94vw,420px);
-  height:auto;
-  border:2px solid #183cff;
-  background:#000;
-}
-.controls{
-  width:210px;margin:18px auto;
-  display:grid;
-  grid-template-columns:repeat(3,1fr);
-  gap:8px;
-}
-button{
-  border:1px solid #777;border-radius:12px;
-  background:#222;color:white;
-  font-size:25px;font-weight:bold;
-  min-height:58px;
-  touch-action:none;
-}
-button:active{background:#555}
-#start,#sound{
-  font-size:15px;min-height:45px;
-  padding:8px 20px;margin:5px;
-}
-#sound{background:#183cff}
-</style>
-</head>
-<body>
-
-<h1>PAC-MAN</h1>
-<div id="info">SCORE: <span id="score">0</span></div>
-<canvas id="game" width="420" height="480"></canvas>
-
-<div>
-<button id="start">START / RESTART</button>
-<button id="sound">SOUND ON</button>
-</div>
-
-<div class="controls">
-  <div></div>
-  <button data-dir="up">▲</button>
-  <div></div>
-  <button data-dir="left">◀</button>
-  <button data-dir="down">▼</button>
-  <button data-dir="right">▶</button>
-</div>
-
-<script>
-const canvas=document.getElementById("game");
-const ctx=canvas.getContext("2d");
-const scoreText=document.getElementById("score");
-
-const TILE=30;
-const COLS=14, ROWS=16;
-
-const maze=[
-"##############",
-"#............#",
-"#.##.##.##.#.#",
-"#............#",
-"#.##.#..#.##.#",
-"#....#..#....#",
-"####.#..#.####",
-"#............#",
-"#.##.####.##.#",
-"#............#",
-"#.##.#..#.##.#",
-"#....#..#....#",
-"####.#..#.####",
-"#............#",
-"#............#",
-"##############"
-];
-
-let walls=[],dots=[];
-let player,ghosts;
-let score=0;
-let running=false;
-let gameOver=false;
-let soundOn=true;
-let audioCtx=null;
-let lastTime=0;
-let playerTimer=0;
-let ghostTimer=0;
-let queuedDir=null;
-
-const DIR={
- up:{x:0,y:-1},
- down:{x:0,y:1},
- left:{x:-1,y:0},
- right:{x:1,y:0}
 };
 
-// 速度をゆっくりに設定
-const PLAYER_INTERVAL=230;
-const GHOST_INTERVAL=520;
-
-function initAudio(){
- if(!audioCtx){
-  audioCtx=new (window.AudioContext||window.webkitAudioContext)();
- }
- if(audioCtx.state==="suspended")audioCtx.resume();
-}
-
-function beep(freq=440,duration=.07){
- if(!soundOn)return;
- initAudio();
- const osc=audioCtx.createOscillator();
- const gain=audioCtx.createGain();
- osc.type="square";
- osc.frequency.value=freq;
- gain.gain.setValueAtTime(.045,audioCtx.currentTime);
- gain.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+duration);
- osc.connect(gain);
- gain.connect(audioCtx.destination);
- osc.start();
- osc.stop(audioCtx.currentTime+duration);
-}
-
-function eatSound(){
- beep(620,.045);
-}
-
-function reset(){
- walls=[];
- dots=[];
- score=0;
- scoreText.textContent=score;
-
- for(let y=0;y<ROWS;y++){
-  for(let x=0;x<COLS;x++){
-   if(maze[y][x]==="#")walls.push({x,y});
-   else dots.push({x,y});
-  }
- }
-
- player={
-  x:1,y:1,
-  dir:"right",
-  nextDir:"right"
- };
-
- ghosts=[
-  {x:12,y:1,dir:"left",color:"#ff3333"},
-  {x:12,y:14,dir:"up",color:"#ff8bd1"},
-  {x:1,y:14,dir:"right",color:"#00eaff"}
- ];
-
- dots=dots.filter(d=>!(d.x===player.x&&d.y===player.y));
- running=true;
- gameOver=false;
- queuedDir=null;
- playerTimer=0;
- ghostTimer=0;
-}
-
-function isWall(x,y){
- return walls.some(w=>w.x===x&&w.y===y);
-}
-
-function setDirection(dir){
- if(!DIR[dir])return;
- queuedDir=dir;
- player.nextDir=dir;
-}
-
-function movePlayer(){
- if(queuedDir){
-  const d=DIR[queuedDir];
-  if(!isWall(player.x+d.x,player.y+d.y)){
-   player.dir=queuedDir;
-  }
- }
-
- const d=DIR[player.dir];
- const nx=player.x+d.x;
- const ny=player.y+d.y;
-
- if(!isWall(nx,ny)){
-  player.x=nx;
-  player.y=ny;
- }
-
- const index=dots.findIndex(dot=>dot.x===player.x&&dot.y===player.y);
- if(index>=0){
-  dots.splice(index,1);
-  score+=10;
-  scoreText.textContent=score;
-  eatSound();
- }
-
- if(dots.length===0){
-  beep(880,.3);
-  reset();
- }
-}
-
-function moveGhost(g){
- const options=Object.keys(DIR).filter(dir=>{
-  const d=DIR[dir];
-  return !isWall(g.x+d.x,g.y+d.y);
- });
-
- if(options.length===0)return;
-
- // プレイヤーに向かう方向を少し優先
- options.sort((a,b)=>{
-  const da=DIR[a],db=DIR[b];
-  const distA=Math.abs(g.x+da.x-player.x)+Math.abs(g.y+da.y-player.y);
-  const distB=Math.abs(g.x+db.x-player.x)+Math.abs(g.y+db.y-player.y);
-  return distA-distB;
- });
-
- // ときどきランダムに動く
- let choice=options[0];
- if(Math.random()<.35){
-  choice=options[Math.floor(Math.random()*options.length)];
- }
-
- const d=DIR[choice];
- g.x+=d.x;
- g.y+=d.y;
-}
-
-function checkCollision(){
- for(const g of ghosts){
-  if(g.x===player.x&&g.y===player.y){
-   running=false;
-   gameOver=true;
-   beep(110,.5);
-  }
- }
-}
-
-function draw(){
- ctx.clearRect(0,0,canvas.width,canvas.height);
-
- // 壁
- ctx.fillStyle="#1028c9";
- for(const w of walls){
-  ctx.fillRect(w.x*TILE+2,w.y*TILE+2,TILE-4,TILE-4);
- }
-
- // ドット
- ctx.fillStyle="#ffe8a0";
- for(const d of dots){
-  ctx.beginPath();
-  ctx.arc(d.x*TILE+15,d.y*TILE+15,3,0,Math.PI*2);
-  ctx.fill();
- }
-
- // パックマン
- ctx.fillStyle="#ffe000";
- ctx.beginPath();
- ctx.arc(player.x*TILE+15,player.y*TILE+15,12,.25,Math.PI*1.75);
- ctx.lineTo(player.x*TILE+15,player.y*TILE+15);
- ctx.fill();
-
- // 敵
- for(const g of ghosts){
-  ctx.fillStyle=g.color;
-  ctx.beginPath();
-  ctx.arc(g.x*TILE+15,g.y*TILE+15,12,Math.PI,0);
-  ctx.lineTo(g.x*TILE+27,g.y*TILE+27);
-  ctx.lineTo(g.x*TILE+3,g.y*TILE+27);
-  ctx.closePath();
-  ctx.fill();
- }
- 
- if(!running){
-  ctx.fillStyle="rgba(0,0,0,.65)";
-  ctx.fillRect(0,190,420,90);
-  ctx.fillStyle="#fff";
-  ctx.font="bold 25px Arial";
-  ctx.textAlign="center";
-  ctx.fillText(gameOver?"GAME OVER":"PAC-MAN",210,235);
-  ctx.font="16px Arial";
-  ctx.fillText("STARTを押してください",210,260);
- }
-}
-
-function loop(time){
- const dt=Math.min(time-lastTime,100);
- lastTime=time;
-
- if(running){
-  playerTimer+=dt;
-  ghostTimer+=dt;
-
-  if(playerTimer>=PLAYER_INTERVAL){
-   playerTimer-=PLAYER_INTERVAL;
-   movePlayer();
-   checkCollision();
-  }
-
-  if(ghostTimer>=GHOST_INTERVAL){
-   ghostTimer-=GHOST_INTERVAL;
-   ghosts.forEach(moveGhost);
-   checkCollision();
-  }
- }
-
- draw();
- requestAnimationFrame(loop);
-}
-
-document.querySelectorAll("[data-dir]").forEach(btn=>{
- const dir=btn.dataset.dir;
- btn.addEventListener("pointerdown",e=>{
-  e.preventDefault();
-  setDirection(dir);
- });
-});
-
-document.addEventListener("keydown",e=>{
- const keys={
-  ArrowUp:"up",ArrowDown:"down",
-  ArrowLeft:"left",ArrowRight:"right"
- };
- if(keys[e.key]){
-  e.preventDefault();
-  setDirection(keys[e.key]);
- }
-});
-
-document.getElementById("start").addEventListener("click",()=>{
- initAudio();
- reset();
-});
-
-document.getElementById("sound").addEventListener("click",()=>{
+document.getElementById("sound").onclick=()=>{
  soundOn=!soundOn;
  document.getElementById("sound").textContent=
-  soundOn?"SOUND ON":"SOUND OFF";
+ soundOn?"SOUND ON":"SOUND OFF";
  if(soundOn)beep(660,.1);
-});
+};
 
-reset();
-running=false;
-requestAnimationFrame(loop);
-</script>
-</body>
-</html>
-
-const PLAYER_INTERVAL = 460;
-const GHOST_INTERVAL = 1040;
-
-
-function initAudio(){
- if(!audioCtx){
-  audioCtx=new (window.AudioContext||window.webkitAudioContext)();
- }
- if(audioCtx.state==="suspended")audioCtx.resume();
-}
-
-function beep(freq=440,duration=.07){
- if(!soundOn)return;
- initAudio();
- const osc=audioCtx.createOscillator();
- const gain=audioCtx.createGain();
- osc.type="square";
- osc.frequency.value=freq;
- gain.gain.setValueAtTime(.045,audioCtx.currentTime);
- gain.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+duration);
- osc.connect(gain);
- gain.connect(audioCtx.destination);
- osc.start();
- osc.stop(audioCtx.currentTime+duration);
-}
-
-function eatSound(){
- beep(620,.045);
-}
-
-function reset(){
- walls=[];
- dots=[];
- score=0;
- scoreText.textContent=score;
-
- for(let y=0;y<ROWS;y++){
-  for(let x=0;x<COLS;x++){
-   if(maze[y][x]==="#")walls.push({x,y});
-   else dots.push({x,y});
+document.getElementById("fullscreen").onclick=async()=>{
+ try{
+  if(!document.fullscreenElement){
+   await document.documentElement.requestFullscreen();
+  }else{
+   await document.exitFullscreen();
   }
+ }catch(e){
+  alert("このブラウザでは全画面表示に対応していません。");
  }
-
- player={
-  x:1,y:1,
-  dir:"right",
-  nextDir:"right"
- };
-
- ghosts=[
-  {x:12,y:1,dir:"left",color:"#ff3333"},
-  {x:12,y:14,dir:"up",color:"#ff8bd1"},
-  {x:1,y:14,dir:"right",color:"#00eaff"}
- ];
-
- dots=dots.filter(d=>!(d.x===player.x&&d.y===player.y));
- running=true;
- gameOver=false;
- queuedDir=null;
- playerTimer=0;
- ghostTimer=0;
-}
-
-function isWall(x,y){
- return walls.some(w=>w.x===x&&w.y===y);
-}
-
-function setDirection(dir){
- if(!DIR[dir])return;
- queuedDir=dir;
- player.nextDir=dir;
-}
-
-function movePlayer(){
- if(queuedDir){
-  const d=DIR[queuedDir];
-  if(!isWall(player.x+d.x,player.y+d.y)){
-   player.dir=queuedDir;
-  }
- }
-
- const d=DIR[player.dir];
- const nx=player.x+d.x;
- const ny=player.y+d.y;
-
- if(!isWall(nx,ny)){
-  player.x=nx;
-  player.y=ny;
- }
-
- const index=dots.findIndex(dot=>dot.x===player.x&&dot.y===player.y);
- if(index>=0){
-  dots.splice(index,1);
-  score+=10;
-  scoreText.textContent=score;
-  eatSound();
- }
-
- if(dots.length===0){
-  beep(880,.3);
-  reset();
- }
-}
-
-function moveGhost(g){
- const options=Object.keys(DIR).filter(dir=>{
-  const d=DIR[dir];
-  return !isWall(g.x+d.x,g.y+d.y);
- });
-
- if(options.length===0)return;
-
- // プレイヤーに向かう方向を少し優先
- options.sort((a,b)=>{
-  const da=DIR[a],db=DIR[b];
-  const distA=Math.abs(g.x+da.x-player.x)+Math.abs(g.y+da.y-player.y);
-  const distB=Math.abs(g.x+db.x-player.x)+Math.abs(g.y+db.y-player.y);
-  return distA-distB;
- });
-
- // ときどきランダムに動く
- let choice=options[0];
- if(Math.random()<.35){
-  choice=options[Math.floor(Math.random()*options.length)];
- }
-
- const d=DIR[choice];
- g.x+=d.x;
- g.y+=d.y;
-}
-
-function checkCollision(){
- for(const g of ghosts){
-  if(g.x===player.x&&g.y===player.y){
-   running=false;
-   gameOver=true;
-   beep(110,.5);
-  }
- }
-}
-
-function draw(){
- ctx.clearRect(0,0,canvas.width,canvas.height);
-
- // 壁
- ctx.fillStyle="#1028c9";
- for(const w of walls){
-  ctx.fillRect(w.x*TILE+2,w.y*TILE+2,TILE-4,TILE-4);
- }
-
- // ドット
- ctx.fillStyle="#ffe8a0";
- for(const d of dots){
-  ctx.beginPath();
-  ctx.arc(d.x*TILE+15,d.y*TILE+15,3,0,Math.PI*2);
-  ctx.fill();
- }
-
- // パックマン
- ctx.fillStyle="#ffe000";
- ctx.beginPath();
- ctx.arc(player.x*TILE+15,player.y*TILE+15,12,.25,Math.PI*1.75);
- ctx.lineTo(player.x*TILE+15,player.y*TILE+15);
- ctx.fill();
-
- // 敵
- for(const g of ghosts){
-  ctx.fillStyle=g.color;
-  ctx.beginPath();
-  ctx.arc(g.x*TILE+15,g.y*TILE+15,12,Math.PI,0);
-  ctx.lineTo(g.x*TILE+27,g.y*TILE+27);
-  ctx.lineTo(g.x*TILE+3,g.y*TILE+27);
-  ctx.closePath();
-  ctx.fill();
- }
- 
- if(!running){
-  ctx.fillStyle="rgba(0,0,0,.65)";
-  ctx.fillRect(0,190,420,90);
-  ctx.fillStyle="#fff";
-  ctx.font="bold 25px Arial";
-  ctx.textAlign="center";
-  ctx.fillText(gameOver?"GAME OVER":"PAC-MAN",210,235);
-  ctx.font="16px Arial";
-  ctx.fillText("STARTを押してください",210,260);
- }
-}
-
-function loop(time){
- const dt=Math.min(time-lastTime,100);
- lastTime=time;
-
- if(running){
-  playerTimer+=dt;
-  ghostTimer+=dt;
-
-  if(playerTimer>=PLAYER_INTERVAL){
-   playerTimer-=PLAYER_INTERVAL;
-   movePlayer();
-   checkCollision();
-  }
-
-  if(ghostTimer>=GHOST_INTERVAL){
-   ghostTimer-=GHOST_INTERVAL;
-   ghosts.forEach(moveGhost);
-   checkCollision();
-  }
- }
-
- draw();
- requestAnimationFrame(loop);
-}
-
-document.querySelectorAll("[data-dir]").forEach(btn=>{
- const dir=btn.dataset.dir;
- btn.addEventListener("pointerdown",e=>{
-  e.preventDefault();
-  setDirection(dir);
- });
-});
-
-document.addEventListener("keydown",e=>{
- const keys={
-  ArrowUp:"up",ArrowDown:"down",
-  ArrowLeft:"left",ArrowRight:"right"
- };
- if(keys[e.key]){
-  e.preventDefault();
-  setDirection(keys[e.key]);
- }
-});
-
-document.getElementById("start").addEventListener("click",()=>{
- initAudio();
- reset();
-});
-
-document.getElementById("sound").addEventListener("click",()=>{
- soundOn=!soundOn;
- document.getElementById("sound").textContent=
-  soundOn?"SOUND ON":"SOUND OFF";
- if(soundOn)beep(660,.1);
-});
+};
 
 reset();
 running=false;
